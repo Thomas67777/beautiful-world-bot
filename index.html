@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#008069">
+<title>عالمك الجميل — ديمو شات بوت واتساب</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b141a}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Kufi Arabic",Tahoma,Arial,sans-serif;color:#111b21;overscroll-behavior:none}
+.app{height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:#efeae2;overflow:hidden;position:relative}
+
+/* ---------- demo ribbon ---------- */
+.demo-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 10px;background:#20313a;color:#f3e7c8;font-size:11.5px;line-height:1.35;letter-spacing:.1px}
+.demo-bar b{background:#ffd25e;color:#3a2a00;border-radius:4px;padding:1px 6px;font-size:10.5px;font-weight:800;flex:0 0 auto}
+.demo-bar span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demo-bar button{flex:0 0 auto;background:#3a5561;color:#e9f5f2;border:0;border-radius:14px;padding:4px 10px;font-size:11px;font-family:inherit;display:flex;align-items:center;gap:4px;cursor:pointer}
+.demo-bar button:active{background:#4a6b79}
+.demo-bar svg{width:12px;height:12px;fill:currentColor}
+
+/* ---------- whatsapp header ---------- */
+.wa-header{flex:0 0 auto;background:#008069;color:#fff;display:flex;align-items:center;gap:8px;padding:7px 8px 8px;min-height:58px}
+.hdr-back{flex:0 0 auto;width:24px;height:24px;display:grid;place-items:center;opacity:.95}
+.hdr-back svg{width:22px;height:22px;fill:#fff}
+.avatar{flex:0 0 auto;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#0b6b5b;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.hdr-txt{flex:1 1 auto;min-width:0;cursor:pointer}
+.hdr-name{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-sub{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.hdr-icons{flex:0 0 auto;display:flex;align-items:center;gap:14px;padding-inline-start:2px}
+.hdr-icons svg{width:21px;height:21px;fill:#fff;opacity:.95}
+
+/* ---------- chat ---------- */
+.chat{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:10px 8px 6px;display:flex;flex-direction:column;gap:2px;
+  background-color:#efeae2;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23d6cabc' stroke-width='1' stroke-linecap='round' opacity='.42'><path d='M18 26c0-4 6-6 6-1 0 4-6 7-6 7s-6-3-6-7c0-5 6-3 6 1z'/><circle cx='74' cy='22' r='6'/><path d='M96 40c4 0 7 3 7 7h-14c0-4 3-7 7-7z'/><path d='M26 62l3 6 6 1-5 5 1 6-5-3-5 3 1-6-5-5 6-1z'/><path d='M60 78c0 5 4 8 4 8s4-3 4-8-8-6-8 0z'/><path d='M92 74h10v10H92z'/><path d='M14 96c5-5 12-5 17 0'/><circle cx='52' cy='104' r='5'/><path d='M78 100c3-6 12-6 15 0'/><path d='M104 16l4 4-4 4-4-4z'/></g></svg>");
+  background-size:150px 150px;-webkit-overflow-scrolling:touch}
+.chat::-webkit-scrollbar{width:4px}
+.chat::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:4px}
+
+.row{display:flex;width:100%;margin:1px 0}
+.row.in{justify-content:flex-start}
+.row.out{justify-content:flex-end}
+.bubble{max-width:84%;background:#fff;border-radius:9px;padding:5px 8px 6px;box-shadow:0 1px .5px rgba(11,20,26,.13);position:relative;font-size:14.6px;line-height:1.42;word-break:break-word;overflow-wrap:anywhere}
+.row.in .bubble{border-top-right-radius:1px}
+.row.out .bubble{background:#d9fdd3;border-top-left-radius:1px}
+.sender{font-size:12.6px;font-weight:700;margin-bottom:1px}
+.text{white-space:pre-wrap}
+.meta{display:flex;align-items:center;gap:3px;justify-content:flex-start;margin-top:1px;float:left;padding-inline-start:6px;position:relative;top:3px}
+.row.out .meta{float:right;padding-inline-start:0;padding-inline-end:6px}
+.time{font-size:10.5px;color:#667781;white-space:nowrap}
+.tick{width:15px;height:11px;fill:#53bdeb}
+.bubble .tag{display:inline-block;font-size:10.5px;background:#fff2cc;color:#7a5a00;border-radius:4px;padding:0 5px;margin-inline-start:4px;vertical-align:middle;font-weight:700}
+
+/* system pills */
+.pill{align-self:center;max-width:88%;text-align:center;font-size:12.2px;line-height:1.5;color:#54656f;background:#fff;border-radius:8px;padding:6px 10px;margin:6px auto;box-shadow:0 1px .5px rgba(11,20,26,.13)}
+.pill.e2e{background:#fdf3d0;color:#6b5a2a;font-size:12px}
+.pill.demo{background:#fff3cd;color:#7a5a00;border:1px dashed #e2c675;font-weight:600}
+.pill.end{background:#e7f3ef;color:#0b6b5b;font-weight:600}
+
+/* typing */
+.dots{display:inline-flex;gap:4px;align-items:center;padding:4px 2px 2px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#9aa6ad;animation:bl 1.1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}
+.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+
+/* list / quick reply card */
+.list-card{padding:0;overflow:hidden;max-width:86%}
+.list-title{font-size:12.6px;color:#667781;padding:7px 10px 5px;font-weight:600}
+.list-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;border-top:1px solid #e9edef;padding:9px 10px;font-family:inherit;font-size:14px;color:#00a884;text-align:right;cursor:pointer;font-weight:500}
+.list-row:active{background:#f2f7f5}
+.list-row svg{width:14px;height:14px;fill:none;stroke:#00a884;stroke-width:2;flex:0 0 auto}
+.list-row.util{color:#667781;font-size:13px}
+.list-row.util svg{stroke:#667781}
+.list-row.wa{color:#1f9d55}
+.list-row.wa svg{fill:#1f9d55;stroke:none;width:16px;height:16px}
+.list-card.spent{opacity:.62}
+.list-card.spent .list-row{pointer-events:none}
+
+/* product card */
+.prod-card{max-width:80%;width:80%;padding:5px 6px 3px}
+.prod-img{position:relative;height:118px;border-radius:7px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#f7d9e3,#f0c3d3)}
+.prod-img.c2{background:linear-gradient(135deg,#fbe6d4,#f3cdb0)}
+.prod-img.c3{background:linear-gradient(135deg,#e3e9f7,#c9d6f0)}
+.prod-img.c4{background:linear-gradient(135deg,#e6f1e4,#c9e2c6)}
+.prod-img.c5{background:linear-gradient(135deg,#f1e3f7,#dcc4ee)}
+.prod-img svg{width:46px;height:46px;fill:rgba(0,0,0,.28)}
+.prod-img .ph{position:absolute;bottom:6px;inset-inline:0;text-align:center;font-size:10.5px;color:rgba(0,0,0,.42)}
+.prod-img .sample{position:absolute;top:6px;inset-inline-start:6px;background:#ffd25e;color:#3a2a00;font-size:10.5px;font-weight:800;border-radius:4px;padding:1px 7px;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.prod-body{padding:6px 3px 2px}
+.prod-name{font-size:14.4px;font-weight:600;line-height:1.35}
+.prod-sub{font-size:11.6px;color:#667781;margin-top:2px}
+
+/* order summary card */
+.order-card{background:#f7f5ef;border-inline-start:3px solid #00a884;border-radius:6px;padding:7px 9px;margin:2px 0 1px;font-size:13.4px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.order-card b{color:#0b6b5b}
+.list-card .meta,.prod-card .meta{float:none;display:flex;justify-content:flex-start;padding:3px 9px 6px;margin:0;top:0}
+.order-card + .meta{float:none;display:flex;justify-content:flex-start;padding:2px 0 0}
+
+/* composer */
+.composer{flex:0 0 auto;background:#f0f2f5;display:flex;align-items:flex-end;gap:6px;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.composer .pill-input{flex:1 1 0;min-width:0;display:flex;align-items:center;background:#fff;border-radius:22px;padding:0 6px 0 10px;min-height:40px}
+.composer input{flex:1 1 0;width:100%;border:0;outline:none;font-family:inherit;font-size:15px;background:transparent;padding:9px 2px;color:#111b21;min-width:0}
+.composer input::placeholder{color:#8696a0}
+.ic{flex:0 0 auto;width:36px;height:36px;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:50%}
+.ic svg{width:22px;height:22px;fill:#54656f}
+.ic:active{background:rgba(0,0,0,.05)}
+.send{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#00a884;border:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.send svg{width:20px;height:20px;fill:#fff}
+.send:active{background:#029676}
+
+/* member sheet */
+.sheet-bg{position:absolute;inset:0;background:rgba(11,20,26,.45);display:none;z-index:20}
+.sheet-bg.on{display:block}
+.sheet{position:absolute;inset-inline:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:12px 0 18px;max-height:70%;overflow:auto;transform:translateY(100%);transition:transform .22s ease}
+.sheet-bg.on .sheet{transform:translateY(0)}
+.sheet h3{margin:2px 16px 10px;font-size:15px;color:#111b21}
+.sheet .m{display:flex;align-items:center;gap:10px;padding:8px 16px}
+.sheet .m .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;overflow:hidden;flex:0 0 auto}
+.sheet .m .av img{width:100%;height:100%;object-fit:cover}
+.sheet .m .nm{font-size:14.5px;color:#111b21}
+.sheet .m .rl{font-size:11.5px;color:#667781;margin-top:1px}
+.sheet .m .bot-tag{margin-inline-start:auto;font-size:10.5px;background:#e7f3ef;color:#0b6b5b;border-radius:4px;padding:2px 6px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="demo-bar">
+    <b>ديمو</b>
+    <span>شات بوت تجريبي · المنتجات والأسعار أمثلة للتوضيح</span>
+    <button id="restartTop" type="button">
+      <svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+      إعادة
+    </button>
+  </div>
+
+  <header class="wa-header">
+    <div class="hdr-back" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg>
+    </div>
+    <div class="avatar"><img id="hdrAvatar" alt="عالمك الجميل" src="data:image/jpeg;base64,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"></div>
+    <div class="hdr-txt" id="hdrTxt">
+      <div class="hdr-name">عالمك الجميل</div>
+      <div class="hdr-sub" id="hdrSub">4 أعضاء</div>
+    </div>
+    <div class="hdr-icons" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .7-.2 1l-2.3 2.2z"/></svg>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+    </div>
+  </header>
+
+  <main class="chat" id="chat" aria-live="polite"></main>
+
+  <footer class="composer">
+    <button class="ic" id="emojiBtn" type="button" aria-label="رموز">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zM8.5 9a1.3 1.3 0 1 0 0-2.6A1.3 1.3 0 0 0 8.5 9zm7 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zM12 17.2c2.1 0 3.9-1.3 4.6-3.2H7.4c.7 1.9 2.5 3.2 4.6 3.2z"/></svg>
+    </button>
+    <div class="pill-input">
+      <input id="msg" type="text" placeholder="اكتبي رسالة" autocomplete="off" enterkeyhint="send">
+      <button class="ic" id="attachBtn" type="button" aria-label="إرفاق">
+        <svg viewBox="0 0 24 24"><path d="M16.5 6.5v9a4.5 4.5 0 1 1-9 0V6a3 3 0 0 1 6 0v8.6a1.5 1.5 0 1 1-3 0V7h-1.6v7.6a3.1 3.1 0 0 0 6.2 0V6a4.6 4.6 0 0 0-9.2 0v9.5a6.1 6.1 0 0 0 12.2 0v-9h-1.6z"/></svg>
+      </button>
+    </div>
+    <button class="send" id="sendBtn" type="button" aria-label="إرسال">
+      <svg viewBox="0 0 24 24"><path d="M3.4 20.4l17.4-8.4L3.4 3.6 3.4 10l11.4 2-11.4 2z"/></svg>
+    </button>
+  </footer>
+
+  <div class="sheet-bg" id="sheetBg">
+    <div class="sheet">
+      <h3>أعضاء المجموعة</h3>
+      <div class="m"><div class="av" id="sheetBotAv"></div><div><div class="nm">عالمك الجميل</div><div class="rl">مساعد المحل</div></div><div class="bot-tag">بوت · ديمو</div></div>
+      <div class="m"><div class="av" style="background:#c0392b">ن</div><div><div class="nm">نور</div><div class="rl">عميلة</div></div></div>
+      <div class="m"><div class="av" style="background:#7b1fa2">س</div><div><div class="nm">سارة</div><div class="rl">عميلة</div></div></div>
+      <div class="m"><div class="av" style="background:#54656f">أ</div><div><div class="nm">أنت</div><div class="rl">إنت اللي بتكتبي هنا</div></div></div>
+    </div>
+  </div>
+</div>
+<script>
+/* ================= عالمك الجميل — demo WhatsApp group bot ================= */
+const SHOP_PHONE = '01132073234';
+const SHOP_WA = '201132073234';
+
+const MEMBERS = {
+  bot:{name:'عالمك الجميل', color:'#0a7c68'},
+  nour:{name:'نور', color:'#c0392b'},
+  sara:{name:'سارة', color:'#7b1fa2'}
+};
+
+const ICONS = {
+  bottle:'<path d="M9.5 2h5v2.2l1.8 2.6A3 3 0 0 1 17 8.3V20a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8.3a3 3 0 0 1 .7-1.5L9.5 4.2V2z"/>',
+  palette:'<path d="M12 2a10 10 0 0 0 0 20c1.3 0 2-.9 2-1.9 0-1.4-1.2-1.7-1.2-2.9 0-.8.7-1.4 1.6-1.4H16a6 6 0 0 0 6-6C22 5.6 17.5 2 12 2zm-5.5 9a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2zm3.6-4.3a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2zm4.8 0a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2zm3.6 4.3a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2z"/>',
+  tshirt:'<path d="M8.2 2.5 12 4.6l3.8-2.1L22 6.4l-2.9 4.1-2.3-1.2V21H7.2V9.3L4.9 10.5 2 6.4z"/>',
+  ring:'<path d="M12 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 2.4a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2z"/><path d="M9.6 17h4.8l-2.4 5z"/>',
+  book:'<path d="M5 3h10.5A3.5 3.5 0 0 1 19 6.5V21H7a2 2 0 0 1-2-2zM7 17v2h10v-2z"/>'
+};
+const WA_ICON = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.1-.3 0-.5l-.7-1.7c-.1-.3-.3-.3-.5-.3h-.5c-.2 0-.5.1-.7.4-.3.3-.9 1-.9 2.3s.9 2.6 1 2.8c.1.2 1.7 2.7 4.2 3.7 1.6.6 2.2.6 3 .5.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.2-.2-.4-.3z"/></svg>';
+
+const CATS = [
+  {id:'perfumes', label:'برفانات', icon:'bottle', cls:'c1',
+   intro:'برفانات — تمام. دي شوية اختيارات (منتجات مثال، مش من المحل):',
+   items:[
+    {id:'p1', name:'برفان مسك ليلي', vlabel:'الحجم', opts:['عبوة صغيرة 30 مل','عبوة كبيرة 50 مل']},
+    {id:'p2', name:'برفان فانيليا دافئ', vlabel:'الحجم', opts:['عبوة صغيرة 30 مل','عبوة كبيرة 50 مل']}
+  ]},
+  {id:'makeup', label:'مكياج', icon:'palette', cls:'c2',
+   intro:'مكياج — تمام. دي شوية اختيارات (منتجات مثال، مش من المحل):',
+   items:[
+    {id:'m1', name:'باليت ظلال دافية', vlabel:'الدرجة', opts:['درجة دافية','درجة باردة']},
+    {id:'m2', name:'أحمر شفايف مطفي', vlabel:'اللون', opts:['نود','أحمر']}
+  ]},
+  {id:'clothes', label:'ملابس', icon:'tshirt', cls:'c3',
+   intro:'ملابس — تمام. دي شوية اختيارات (منتجات مثال، مش من المحل):',
+   items:[
+    {id:'c1', name:'بلوزة ساتان', vlabel:'المقاس', opts:['S','M','L','XL']},
+    {id:'c2', name:'فستان صيفي', vlabel:'المقاس', opts:['S','M','L','XL']}
+  ]},
+  {id:'acc', label:'اكسسوارات', icon:'ring', cls:'c4',
+   intro:'اكسسوارات — تمام. دي شوية اختيارات (منتجات مثال، مش من المحل):',
+   items:[
+    {id:'a1', name:'سلسلة رقيقة', vlabel:'اللون', opts:['ذهبي','فضي']},
+    {id:'a2', name:'حلق دائري', vlabel:'اللون', opts:['ذهبي','فضي']}
+  ]},
+  {id:'myway', label:'كتالوج ماي واي', icon:'book', cls:'c5',
+   intro:'كتالوج ماي واي بيتجدد كل شهر. ده مثال من الشهر (منتجات مثال):',
+   items:[
+    {id:'w1', name:'عطر من كتالوج الشهر', vlabel:'القسم', opts:['عطور','مكياج','عناية']},
+    {id:'w2', name:'سيروم عناية', vlabel:'القسم', opts:['عطور','مكياج','عناية']}
+  ]}
+];
+
+const PRODUCTS = {};
+CATS.forEach(c=>c.items.forEach(it=>{ PRODUCTS[it.id] = Object.assign({cat:c}, it); }));
+
+/* ---------- state ---------- */
+const S = {
+  step:'idle', cat:null, cur:null, items:[], name:'', phone:'', address:'',
+  done:false, saidNour:false, saidSara:false, reprompt:null
+};
+
+/* ---------- dom ---------- */
+const chatEl = document.getElementById('chat');
+const input  = document.getElementById('msg');
+const hdrSub = document.getElementById('hdrSub');
+
+/* ---------- utils ---------- */
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+let clock = 16*60 + 11;
+function stamp(){
+  clock += 1;
+  let h = Math.floor(clock/60)%24, m = clock%60;
+  const suf = h < 12 ? 'ص' : 'م';
+  let hh = h % 12; if(hh === 0) hh = 12;
+  return hh + ':' + String(m).padStart(2,'0') + ' ' + suf;
+}
+function norm(s){
+  return String(s).replace(/[\u064B-\u0652\u0640]/g,'')
+    .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/\s+/g,' ').trim().toLowerCase();
+}
+function digits(s){
+  return String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9+]/g,'');
+}
+
+let chain = Promise.resolve();
+function enqueue(fn){ chain = chain.then(fn).catch(e=>console.error(e)); return chain; }
+function scrollDown(){ requestAnimationFrame(()=>{ chatEl.scrollTop = chatEl.scrollHeight; }); }
+
+/* ---------- rendering ---------- */
+function bubbleEl(who, out){
+  const row = document.createElement('div');
+  row.className = 'row ' + (out ? 'out' : 'in');
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  if(!out){
+    const m = MEMBERS[who] || MEMBERS.bot;
+    const s = document.createElement('div');
+    s.className = 'sender'; s.style.color = m.color; s.textContent = m.name;
+    b.appendChild(s);
+  }
+  const meta = document.createElement('div'); meta.className = 'meta';
+  const t = document.createElement('span'); t.className = 'time'; t.textContent = stamp();
+  meta.appendChild(t);
+  if(out){
+    meta.insertAdjacentHTML('beforeend','<svg class="tick" viewBox="0 0 20 12"><path d="M6.6 11.3 0 4.7l1.5-1.5 5.1 5.1L15.1 0l1.5 1.5z"/><path d="M13.2 11.3 6.6 4.7 8.1 3.2l5.1 5.1L20 1.5z" opacity=".6"/></svg>');
+  }
+  row.appendChild(b); chatEl.appendChild(row); scrollDown();
+  return {row:row, b:b, meta:meta};
+}
+
+function addText(who, text, out){
+  const o = bubbleEl(who, !!out);
+  const d = document.createElement('div'); d.className = 'text'; d.textContent = text;
+  o.b.appendChild(d); o.b.appendChild(o.meta); scrollDown();
+  return o.b;
+}
+function addSystem(text, cls){
+  const d = document.createElement('div'); d.className = 'pill ' + (cls||''); d.textContent = text;
+  chatEl.appendChild(d); scrollDown(); return d;
+}
+let typingRow = null;
+function showTyping(who){
+  hideTyping();
+  const o = bubbleEl(who, false);
+  const d = document.createElement('div'); d.className = 'dots'; d.innerHTML = '<i></i><i></i><i></i>';
+  o.b.appendChild(d);
+  typingRow = o.row;
+  hdrSub.textContent = (MEMBERS[who]||MEMBERS.bot).name + ' بيكتب…';
+}
+function hideTyping(){
+  if(typingRow){ typingRow.remove(); typingRow = null; }
+  hdrSub.textContent = '4 أعضاء';
+}
+async function say(who, text, delay){
+  showTyping(who);
+  await sleep(delay != null ? delay : Math.min(1400, Math.max(560, text.length * 20)));
+  hideTyping();
+  addText(who, text);
+  await sleep(230);
+}
+function addOutgoing(text){ addText('me', text, true); }
+
+function addList(title, rows){
+  const o = bubbleEl('bot', false);
+  o.b.classList.add('list-card');
+  if(title){ const t = document.createElement('div'); t.className = 'list-title'; t.textContent = title; o.b.appendChild(t); }
+  rows.forEach(function(r){
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'list-row' + (r.util ? ' util' : '') + (r.link ? ' wa' : '');
+    const sp = document.createElement('span'); sp.textContent = r.label; btn.appendChild(sp);
+    btn.insertAdjacentHTML('beforeend', r.link ? WA_ICON : '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>');
+    btn.addEventListener('click', function(){ pick(r.value, r.label); });
+    o.b.appendChild(btn);
+  });
+  o.b.appendChild(o.meta);
+  scrollDown();
+  return o.b;
+}
+function addProductCard(it, cat){
+  const o = bubbleEl('bot', false);
+  o.b.classList.add('prod-card');
+  const img = document.createElement('div');
+  img.className = 'prod-img ' + cat.cls;
+  img.innerHTML = '<span class="sample">مثال</span>' +
+    '<svg viewBox="0 0 24 24">' + ICONS[cat.icon] + '</svg>' +
+    '<span class="ph">صورة توضيحية</span>';
+  o.b.appendChild(img);
+  const body = document.createElement('div'); body.className = 'prod-body';
+  body.innerHTML = '<div class="prod-name">' + it.name + '</div>' +
+    '<div class="prod-sub">منتج مثال · السعر والتوفر من المحل</div>';
+  o.b.appendChild(body);
+  o.b.appendChild(o.meta);
+  scrollDown();
+}
+function spendLists(){
+  Array.prototype.forEach.call(document.querySelectorAll('.list-card:not(.spent)'), function(el){ el.classList.add('spent'); });
+}
+
+/* ---------- order text ---------- */
+function summaryText(){
+  const L = [];
+  L.push('طلب جديد — عالمك الجميل');
+  L.push('');
+  L.push('الاسم: ' + S.name);
+  L.push('الموبايل: ' + S.phone);
+  L.push('العنوان: ' + S.address);
+  L.push('');
+  L.push('الطلب:');
+  S.items.forEach(function(it, i){
+    L.push((i+1) + ') ' + it.name + ' (منتج مثال) — ' + it.variant + ' × ' + it.qty);
+  });
+  L.push('');
+  L.push('ملاحظة: المنتجات دي أمثلة للديمو. السعر والتوفر بيتأكدوا من المحل.');
+  return L.join('\n');
+}
+function waLink(kind){
+  const msg = kind === 'order'
+    ? summaryText()
+    : 'السلام عليكم، عندي سؤال عن عالمك الجميل.';
+  return 'https://wa.me/' + SHOP_WA + '?text=' + encodeURIComponent(msg);
+}
+function addOrderCard(){
+  const o = bubbleEl('bot', false);
+  const d = document.createElement('div'); d.className = 'order-card'; d.textContent = summaryText();
+  o.b.appendChild(d); o.b.appendChild(o.meta); scrollDown();
+}
+
+/* ---------- the conversation ---------- */
+function askCats(){
+  S.step = 'cat';
+  S.reprompt = async function(){ await say('bot', 'تحبي تختاري منين؟'); askCats(); };
+  const rows = CATS.map(function(c){ return {label:c.label, value:'cat:' + c.id}; });
+  if(S.items.length) rows.push({label:'خلصت، كمل الطلب', value:'more:no'});
+  if(S.items.length) rows.push({label:'إلغاء الطلب', value:'cancel', util:true});
+  addList('اختاري القسم', rows);
+}
+
+function showProductList(){
+  const rows = S.cat.items.map(function(it){ return {label: it.name + ' (مثال)', value:'prod:' + it.id}; });
+  rows.push({label:'قسم تاني', value:'back:cats'});
+  if(S.items.length) rows.push({label:'إلغاء الطلب', value:'cancel', util:true});
+  addList('اختاري المنتج', rows);
+}
+
+async function openCategory(catId){
+  const cat = CATS.find(function(c){ return c.id === catId; });
+  if(!cat) return;
+  S.cat = cat;
+  S.step = 'product';
+  S.reprompt = async function(){ await say('bot', 'اختاري المنتج من اللي تحت.'); showProductList(); };
+  await say('bot', cat.intro);
+  for(let i = 0; i < cat.items.length; i++){
+    addProductCard(cat.items[i], cat);
+    await sleep(360);
+  }
+  await say('bot', 'تحبي نبدأ بأنهي واحد؟');
+  showProductList();
+}
+
+function showVariantList(){
+  if(!S.cur) return;
+  const p = PRODUCTS[S.cur.id];
+  const rows = p.opts.map(function(o, i){ return {label:o, value:'var:' + i}; });
+  rows.push({label:'مش متأكدة، سيبها للمحل', value:'var:?'});
+  if(S.items.length) rows.push({label:'إلغاء الطلب', value:'cancel', util:true});
+  addList(p.vlabel, rows);
+}
+
+async function chooseProduct(pid){
+  const p = PRODUCTS[pid];
+  if(!p) return;
+  S.cur = {id:p.id, name:p.name, variant:null, qty:1};
+  S.step = 'variant';
+  await say('bot', 'اختيار حلو 🤍 ' + p.vlabel + ' إيه؟');
+  if(!S.saidNour){
+    S.saidNour = true;
+    await say('nour', 'لو سمحت، أنا عايزة أعرف السعر — ده بكام؟', 950);
+    await say('bot', '@نور السعر مش عندي للأسف — صاحب المحل هو اللي بيأكده. كلميه على ' + SHOP_PHONE + ' وهو يقولك السعر والتوفر على طول.');
+    await say('bot', 'طلبك ماشي زي ما هو، متقلقيش 🤍');
+    await say('bot', p.vlabel + ' إيه؟');
+  }
+  S.reprompt = async function(){ await say('bot', p.vlabel + ' إيه؟'); showVariantList(); };
+  showVariantList();
+}
+
+function showQtyList(){
+  const rows = [
+    {label:'1 قطعة', value:'qty:1'},
+    {label:'2 قطعة', value:'qty:2'},
+    {label:'3 قطع', value:'qty:3'}
+  ];
+  if(S.items.length) rows.push({label:'إلغاء الطلب', value:'cancel', util:true});
+  addList('الكمية', rows);
+}
+
+async function chooseVariant(v){
+  const p = PRODUCTS[S.cur.id];
+  S.cur.variant = (v === '?') ? 'المحل يحددها' : p.opts[Number(v)];
+  S.step = 'qty';
+  await say('bot', 'تمام — ' + S.cur.variant + '. كام واحدة؟');
+  S.reprompt = async function(){ await say('bot', 'كام واحدة تحبي؟'); showQtyList(); };
+  showQtyList();
+}
+
+function showMoreList(){
+  addList('نكمل؟', [
+    {label:'أيوه، حاجة تانية', value:'more:yes'},
+    {label:'لا، كفاية كده', value:'more:no'},
+    {label:'إلغاء الطلب', value:'cancel', util:true}
+  ]);
+}
+
+async function chooseQty(n){
+  S.cur.qty = Number(n) || 1;
+  S.items.push(S.cur);
+  S.cur = null;
+  S.step = 'more';
+  const names = S.items.map(function(i){ return i.name; }).join(' + ');
+  await say('bot', 'تمام، سجلت: ' + names + '.');
+  await say('bot', 'تحبي تضيفي حاجة تانية؟');
+  S.reprompt = async function(){ await say('bot', 'تحبي تضيفي حاجة تانية؟'); showMoreList(); };
+  showMoreList();
+}
+
+async function askName(){
+  S.step = 'name';
+  input.placeholder = 'اكتبي اسمك';
+  S.reprompt = async function(){ await say('bot', 'اسمك إيه؟'); input.placeholder = 'اكتبي اسمك'; input.focus(); };
+  await say('bot', 'طيب عشان أجهز الطلب — اسمك إيه؟');
+  if(!S.saidSara){
+    S.saidSara = true;
+    await say('sara', 'أنا كمان عايزة أطلب، ممكن؟', 1000);
+    await say('bot', '@سارة أكيد، بس استنيني شوية أخلص طلب اللي معايا دلوقتي وأجي لك على طول.');
+    await say('bot', 'اسمك إيه؟');
+  }
+  input.focus();
+}
+
+async function gotName(n){
+  S.name = n;
+  S.step = 'phone';
+  input.placeholder = '01xxxxxxxxx';
+  S.reprompt = async function(){ await say('bot', 'موبايلك كام؟ اكتبيه كده: 01xxxxxxxxx'); input.placeholder = '01xxxxxxxxx'; };
+  await say('bot', 'تشرفنا يا ' + n + ' 🤍 موبايلك كام؟ (عشان صاحب المحل يكلمك عليه)');
+}
+
+async function gotPhone(raw){
+  const d = digits(raw).replace(/^\+?20/, '0');
+  if(!/^01[0125]\d{8}$/.test(d)){
+    await say('bot', 'الرقم شكله مش مظبوط — اكتبيه كده: 01xxxxxxxxx (11 رقم)');
+    return;
+  }
+  S.phone = d;
+  S.step = 'address';
+  input.placeholder = 'المحافظة، المنطقة، اسم الشارع';
+  S.reprompt = async function(){ await say('bot', 'العنوان بالتفصيل؟ (المحافظة والمنطقة واسم الشارع)'); input.placeholder = 'المحافظة، المنطقة، اسم الشارع'; };
+  await say('bot', 'تمام. آخر حاجة — العنوان بالتفصيل؟ (المحافظة والمنطقة واسم الشارع)');
+}
+
+async function gotAddress(a){
+  S.address = a;
+  S.step = 'done';
+  S.done = true;
+  input.placeholder = 'اكتبي رسالة';
+  await say('bot', 'تمام، ثانية واحدة أجهز الطلب…', 750);
+  await say('bot', 'ده الطلب اللي هيوصل لصاحب المحل على واتساب:');
+  addOrderCard();
+  await sleep(520);
+  await say('bot', 'السعر والتوفر بيتأكدوا من المحل قبل أي حاجة — أنا مش بحسب أسعار من عندي.');
+  addList('الطلب جاهز', [
+    {label:'افتحي واتساب المحل بالطلب', value:'wa:order', link:true},
+    {label:'تعديل الطلب', value:'edit', util:true},
+    {label:'طلب جديد', value:'restart', util:true}
+  ]);
+  await sleep(750);
+  await say('sara', 'أنا لسه محتاجة أطلب بردو 😅', 1000);
+  await say('bot', 'سارة، دورك — عايزة إيه؟');
+  await say('sara', 'برفانين هدية، هبعتلك صورهم.');
+  await say('bot', 'تمام يا سارة، مستنيكي 🤍 طلبك هيتحسب لوحده.');
+  addSystem('ده آخر الديمو — اضغطي «طلب جديد» لو عايزة تجربي تاني.', 'end');
+}
+
+async function cancelOrder(){
+  S.items = []; S.cur = null; S.name = ''; S.phone = ''; S.address = '';
+  S.step = 'cancelled';
+  input.placeholder = 'اكتبي رسالة';
+  await say('bot', 'تمام، لغيت الطلب. لو حبيتي نبدأ من الأول في أي وقت، اضغطي «طلب جديد».');
+  addList('نبدأ من جديد؟', [{label:'طلب جديد', value:'restart'}]);
+}
+
+async function editOrder(){
+  S.items = []; S.cur = null;
+  await say('bot', 'تمام، نعدل الطلب. اسمك وموبايلك وعنوانك محفوظين — اختاري القسم من الأول:');
+  askCats();
+}
+
+async function moreYes(){
+  if(S.items.length >= 3){
+    await say('bot', '3 حاجات كفاية للطلب الواحد في الديمو 🤍 يلا نكمل البيانات.');
+    return askName();
+  }
+  await say('bot', 'تحبي تختاري منين؟');
+  askCats();
+}
+
+/* ---------- routing ---------- */
+const CANCELW = ['الغاء','الغى','الغي','كنسل','بلاش'];
+const QWORDS = ['بكام','سعر','شحن','توصيل','يوصل','بتوصل','اصلي','مقلد','ضمان','مضمون','استرجاع','ترجيع','ارجاع','مرتجع','امتي','مش متوفر','فاتوره'];
+const ORDER_STEPS = ['cat','product','variant','qty','more','name','phone','address'];
+function looksQuestion(n){ return n.indexOf('?') >= 0 || n.indexOf('؟') >= 0 || QWORDS.some(function(w){ return n.indexOf(w) >= 0; }); }
+function pickQty(n){
+  const m = n.match(/[0-9]+/);
+  if(m){ const v = parseInt(m[0],10); if(v >= 1) return Math.min(v,3); }
+  if(/واحد|قطعه/.test(n)) return 1;
+  if(/اتنين|اثنين|قطعتين/.test(n)) return 2;
+  if(/تلات|ثلاث/.test(n)) return 3;
+  return 0;
+}
+function matchItem(n, items){
+  let best = null;
+  items.forEach(function(it){
+    const full = norm(it.name);
+    if(n.indexOf(full) >= 0){ best = it; return; }
+    const words = full.split(' ').filter(function(w){ return w.length >= 3; });
+    if(!best && words.some(function(w){ return n.indexOf(w) >= 0; })) best = it;
+  });
+  return best;
+}
+
+async function handover(){
+  await say('bot', 'السؤال ده مش عندي إجابة مؤكدة عليه، ومش عايزة أقولك حاجة غلط 🤍 صاحب المحل يرد عليك على ' + SHOP_PHONE + ' على واتساب.');
+  addList('تحبي تكلميه؟', [{label:'افتحي واتساب المحل', value:'wa:ask', link:true}]);
+  if(ORDER_STEPS.indexOf(S.step) >= 0 && S.reprompt) await S.reprompt();
+}
+async function nudge(){
+  await say('bot', 'مش فهمت قصدك بالظبط — ممكن تختاري من اللي تحت 🤍');
+  if(ORDER_STEPS.indexOf(S.step) >= 0 && S.reprompt) await S.reprompt();
+}
+
+async function handlePick(value){
+  const parts = value.split(':');
+  const k = parts[0], v = parts[1];
+  if(k === 'cat') return openCategory(v);
+  if(k === 'prod') return chooseProduct(v);
+  if(k === 'var') return chooseVariant(v);
+  if(k === 'qty') return chooseQty(v);
+  if(k === 'more') return v === 'yes' ? moreYes() : askName();
+  if(k === 'back'){ await say('bot', 'تحبي تختاري منين؟'); return askCats(); }
+  if(value === 'cancel') return cancelOrder();
+  if(value === 'edit') return editOrder();
+  if(value === 'restart') return restart();
+}
+
+async function handleText(raw){
+  const t = String(raw).trim();
+  const n = norm(t);
+  if(!n) return;
+  if(n.indexOf('طلب جديد') >= 0 || n.indexOf('من الاول') >= 0) return restart();
+  if(CANCELW.some(function(w){ return n.indexOf(w) >= 0; })) return cancelOrder();
+
+  if(S.step === 'cat'){
+    const cat = CATS.find(function(c){
+      return n.indexOf(norm(c.label)) >= 0 || (c.id === 'myway' && (n.indexOf('ماي واي') >= 0 || n.indexOf('كتالوج') >= 0));
+    });
+    if(cat) return openCategory(cat.id);
+    if(S.items.length && (n.indexOf('خلص') >= 0 || n.indexOf('كفايه') >= 0 || n.indexOf('كمل') >= 0)) return askName();
+    return looksQuestion(n) ? handover() : nudge();
+  }
+  if(S.step === 'product' && S.cat){
+    const dm = n.match(/[0-9]+/);
+    if(dm){ const i = parseInt(dm[0],10) - 1; if(S.cat.items[i]) return chooseProduct(S.cat.items[i].id); }
+    const hit = matchItem(n, S.cat.items);
+    if(hit) return chooseProduct(hit.id);
+    const cat = CATS.find(function(c){ return n.indexOf(norm(c.label)) >= 0; });
+    if(cat) return openCategory(cat.id);
+    if(n.indexOf('تاني') >= 0 || n.indexOf('قسم') >= 0){ await say('bot', 'تحبي تختاري منين؟'); return askCats(); }
+    return looksQuestion(n) ? handover() : nudge();
+  }
+  if(S.step === 'variant' && S.cur){
+    const p = PRODUCTS[S.cur.id];
+    const dm = n.match(/[0-9]+/);
+    if(dm){ const i = parseInt(dm[0],10) - 1; if(p.opts[i]) return chooseVariant(String(i)); }
+    for(let i = 0; i < p.opts.length; i++){
+      const o = norm(p.opts[i]);
+      if(n.indexOf(o) >= 0 || o.indexOf(n) >= 0) return chooseVariant(String(i));
+    }
+    if(n.indexOf('مش متأكد') >= 0 || n.indexOf('مش عارفه') >= 0 || n.indexOf('سيبها') >= 0) return chooseVariant('?');
+    return looksQuestion(n) ? handover() : nudge();
+  }
+  if(S.step === 'qty'){
+    const q = pickQty(n);
+    if(q) return chooseQty(q);
+    return looksQuestion(n) ? handover() : nudge();
+  }
+  if(S.step === 'more'){
+    if(n.indexOf('لا') >= 0 || n.indexOf('كفايه') >= 0 || n.indexOf('خلص') >= 0 || n.indexOf('تمم') >= 0) return askName();
+    if(n.indexOf('اه') >= 0 || n.indexOf('ايوه') >= 0 || n.indexOf('تاني') >= 0 || n.indexOf('اضيف') >= 0 || n.indexOf('عايزه') >= 0) return moreYes();
+    return looksQuestion(n) ? handover() : nudge();
+  }
+  if(S.step === 'name'){
+    if(/[?؟]/.test(t)) return handover();
+    if(n.replace(/\s/g,'').length < 2) return nudge();
+    return gotName(t);
+  }
+  if(S.step === 'phone'){
+    if(/[?؟]/.test(t)) return handover();
+    return gotPhone(t);
+  }
+  if(S.step === 'address'){
+    if(/[?؟]/.test(t)) return handover();
+    if(n.length < 6){ await say('bot', 'العنوان قصير شوية — اكتبيه بالتفصيل (محافظة، منطقة، شارع).'); return; }
+    return gotAddress(t);
+  }
+  await say('bot', 'لو عايزة نبدأ من جديد، اضغطي «طلب جديد» من اللي تحت 🤍');
+}
+
+/* ---------- wire up ---------- */
+function pick(value, label){
+  if(value.indexOf('wa:') === 0){ window.open(waLink(value.slice(3)), '_blank'); return; }
+  addOutgoing(label);
+  spendLists();
+  enqueue(function(){ return handlePick(value); });
+}
+function sendText(){
+  const t = input.value.trim();
+  if(!t) return;
+  input.value = '';
+  addOutgoing(t);
+  spendLists();
+  enqueue(function(){ return handleText(t); });
+}
+
+async function intro(){
+  addSystem('ده ديمو تجريبي لشات بوت عالمك الجميل. المنتجات والأسعار اللي هتشوفيها أمثلة للتوضيح — مش منتجات المحل.', 'demo');
+  await sleep(420);
+  addSystem('🔒 الرسائل والمكالمات في واتساب مشفرة من الطرف للطرف.', 'e2e');
+  await sleep(620);
+  await say('nour', 'مساء الخير 🌸', 850);
+  await say('bot', 'مساء النور يا نور 🤍 أهلاً بيكم في عالمك الجميل. أنا المساعد بتاع المحل — بجهز الطلب وأوصله لصاحب المحل على واتساب.');
+  await say('bot', 'تحبوا نبدأ منين؟');
+  askCats();
+}
+
+function restart(){
+  enqueue(async function(){
+    chatEl.innerHTML = '';
+    S.step = 'idle'; S.cat = null; S.cur = null; S.items = [];
+    S.name = ''; S.phone = ''; S.address = ''; S.done = false;
+    S.saidNour = false; S.saidSara = false; S.reprompt = null;
+    input.value = ''; input.placeholder = 'اكتبي رسالة';
+    hideTyping();
+    clock = 16 * 60 + 11;
+    await intro();
+  });
+}
+
+document.getElementById('restartTop').addEventListener('click', restart);
+
+document.getElementById('sendBtn').addEventListener('click', sendText);
+input.addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); sendText(); }
+});
+document.getElementById('emojiBtn').addEventListener('click', function(){ input.value += '🤍'; input.focus(); });
+document.getElementById('attachBtn').addEventListener('click', function(){
+  addSystem('الإرفاق مقفول في الديمو — مفيش صور حقيقية هنا.', 'demo');
+});
+document.getElementById('hdrTxt').addEventListener('click', function(){
+  document.getElementById('sheetBg').classList.add('on');
+});
+document.getElementById('sheetBg').addEventListener('click', function(e){
+  if(e.target.id === 'sheetBg') e.currentTarget.classList.remove('on');
+});
+document.getElementById('sheetBotAv').innerHTML = '<img src="' + document.getElementById('hdrAvatar').getAttribute('src') + '" alt="">';
+
+restart();
+
+
+</script>
+</body>
+</html>
